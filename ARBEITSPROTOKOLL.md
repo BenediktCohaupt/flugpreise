@@ -12,6 +12,7 @@ Ziel eingeben und die günstigsten Flüge ab allen Flughäfen in der Nähe sehen
 ## 01.01.2027: erste Fassung
 - SerpApi erlaubt keine Aufrufe aus dem Browser. Eine Action im privaten Repository `flugpreise-daten` fragt ab, der Schlüssel liegt dort als Secret.
 - Design-Check in drei Größen und Technik-Check durchgeführt. Behoben: gemeinsame Preisachse drückte günstige Flughäfen platt, abgekürzte Beschriftungen, Flughafenliste wird beim Laden geprüft.
+- Echte Abfragen ab Dortmund, Düsseldorf, Köln/Bonn und Frankfurt: Google liefert Verlauf und übliche Spanne nur für manche Strecken und Termine. Fehlt er, baut die App ihn aus eigenen Abfragen auf. Mit Handgepäck-Filter fallen Airlines ohne Preisangabe weg, zum Beispiel Eurowings.
 - Ganzer Ablauf mit nachgebauten Antworten von GitHub und SerpApi getestet.
 
 ## Eigene Entscheidungen
