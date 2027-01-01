@@ -47,5 +47,12 @@ Auf dem iPhone rutschte das Suchfeld beim Öffnen der Tastatur aus dem Bild. Bl�
 - Fehlersuche: Die letzte Suche nach Agadir scheiterte, weil Kiwi.com zweimal nacheinander „Something went wrong“ meldete und die Action vor Weeze aufhörte. Jetzt gehen alle Abflughäfen in einer Anfrage raus, es gibt drei Wiederholungen mit wachsender Pause und lastminute.com als Ersatz.
 - Findet Google für die gewählten Tage nichts, zeigt die App das Angebot der Vorauswahl. Der Grund einer gescheiterten Suche bleibt unter Flüge stehen.
 
+## Version 6: Skiplagged als dritte Quelle
+- Anlass: Travel Hacking Toolkit (github.com/borski/travel-hacking-toolkit, MIT), geprüft am 01.01.2027. Kein Code übernommen, nur der dort genannte kostenlose MCP-Server von Skiplagged.
+- Skiplagged prüft die fünf besten Tage der Vorauswahl gegen, gewertet wird der Mittelwert der gefundenen Preise. Kiwi.com sucht weiterhin den Zeitraum ab, die Ländersuche bleibt unverändert.
+- Hidden-City-Tickets sind abgeschaltet. Im Test kamen trotz passender Einstellung selbst gebaute Umstiege zurück, zum Beispiel mit Wechsel von Bergamo nach Malpensa. Deshalb zählt nur, was auf jeder genannten Strecke als normales Ticket markiert ist. Bei „ab“-Preisen nennt Skiplagged den Rückflug nicht.
+- Preise sind aus US-Dollar umgerechnet, in der App steht deshalb „etwa“. Handgepäck kennt Skiplagged nicht, bei Reisen mit Handgepäck wird es nicht gefragt. Liegt es mehr als die Hälfte über Kiwi.com, zählt der Preis nicht.
+- Nicht genutzt: der Preiskalender von Skiplagged. Er hat keinen Schalter, der Hidden-City-Tickets ausschließt.
+
 ## Offen
 - Auf einem echten iPhone nicht getestet, WebKit fehlt in der Bauumgebung.
