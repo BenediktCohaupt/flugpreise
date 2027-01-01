@@ -29,5 +29,11 @@ Technischer Check, keine Rechtsberatung. Stufe A, privat (Annahme): nur eigener 
 ## Version 2: Tastatur
 Auf dem iPhone rutschte das Suchfeld beim Öffnen der Tastatur aus dem Bild. Blätter passen sich jetzt an den sichtbaren Teil über der Tastatur an (`visualViewport`), das Suchblatt hat eine feste Höhe mit dem Feld oben und wird nur eingeblendet. Geprüft mit nachgestellter Tastatur in Chromium.
 
+## Version 3: Günstigste Tage im Zeitraum
+- Wunsch: nur in den Ferien fliegen, darin die günstigsten Tage für Hin- und Rückflug finden, Reisedauer als Spanne von bis (zweimal 9 = genau 9 Tage).
+- Annahmen: Ferien sind die Schulferien NRW (BASS 12-65, gegengeprüft). An- und Abreisetag zählen mit, 9 Tage sind 8 Nächte. Das freie Wochenende davor und danach ist zuschaltbar, nicht voreingestellt.
+- Quelle: Preiskalender von SerpApi (google_flights_calendar). Er nimmt nur einen Flughafen je Abfrage und kennt Handgepäck, Umstiegszeit und Flugdauer nicht. Im Test stimmte sein Preis mit dem der Flugsuche überein.
+- Gleiche Angaben behalten den Verlauf, auch wenn sich die günstigsten Tage ändern. Von Hand gewählte andere Tage zählen dort nicht.
+
 ## Offen
 - Auf einem echten iPhone nicht getestet, WebKit fehlt in der Bauumgebung.

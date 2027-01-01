@@ -19,6 +19,7 @@ Die App legt einen Auftrag ins Daten-Repository. Eine GitHub Action fragt Google
 
 - **Je Flughafen:** eine Abfrage pro Abflughafen, mit Preisverlauf von Google
 - **Überblick:** eine Abfrage für alle zusammen, ohne Verlauf von Google
+- **Günstigste Tage:** Schulferien NRW oder eigener Zeitraum, dazu Reisedauer von bis in Tagen. „Sparsam“ fragt den Preiskalender je Flughafen mit der mittleren Dauer ab, die übrigen Dauern nur für die zwei günstigsten Flughäfen, dann einmal die Flüge. „Gründlich“ fragt jeden Flughafen mit jeder Dauer ab, dann die Flüge je Flughafen.
 - **± Tage:** eine weitere Abfrage je Nachbartag
 
 ## Dateien
