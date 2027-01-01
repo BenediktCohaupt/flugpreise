@@ -41,5 +41,11 @@ Auf dem iPhone rutschte das Suchfeld beim Öffnen der Tastatur aus dem Bild. Bl�
 - Beide laufen über die öffentlichen MCP-Server der Anbieter. In den geprüften Seiten stand keine Einschränkung für eigene Programme, aber auch keine ausdrückliche Erlaubnis.
 - Findet Kiwi.com nichts, wird Google nicht automatisch gefragt. „Nur Google“ bleibt als Ersatz. Kinder zählen bei lastminute.com als 8 Jahre alt.
 
+## Version 5: Ganzes Land, zuverlässigere Vorauswahl
+- Wunsch: ein Land wählen und sehen, welcher Flughafen dort am günstigsten ist. Kiwi.com nimmt das Länderkürzel als Ziel und alle Abflughäfen in einer Anfrage (getestet mit Marokko, Georgien, Türkei). Es nennt je Stadt ein Angebot und höchstens etwa 15 je Anfrage.
+- Für Kiwi.com sind Düsseldorf und Weeze dieselbe Stadt. Geht der Rückflug woanders hin, fragt die Action das Ziel einzeln nach. Findet sie nichts Passendes, steht der andere Rückflughafen dabei.
+- Fehlersuche: Die letzte Suche nach Agadir scheiterte, weil Kiwi.com zweimal nacheinander „Something went wrong“ meldete und die Action vor Weeze aufhörte. Jetzt gehen alle Abflughäfen in einer Anfrage raus, es gibt drei Wiederholungen mit wachsender Pause und lastminute.com als Ersatz.
+- Findet Google für die gewählten Tage nichts, zeigt die App das Angebot der Vorauswahl. Der Grund einer gescheiterten Suche bleibt unter Flüge stehen.
+
 ## Offen
 - Auf einem echten iPhone nicht getestet, WebKit fehlt in der Bauumgebung.
