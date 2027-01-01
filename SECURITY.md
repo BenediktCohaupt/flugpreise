@@ -8,4 +8,5 @@ Statische Web-App ohne eigenen Server. Sie verbindet sich nur mit `api.github.co
 - **Kontingent:** Die App zeigt die Kosten vor der Suche und fragt bei mehr als 8 Abfragen nach. Der Alarm lässt 20 Abfragen frei.
 - **Eingaben:** Speicher, Abgleich, Sicherungen und Antworten laufen durch `cleanS`, `cleanE` und `cleanK` (nur bekannte Felder, begrenzt). Fremde Texte werden mit `esc` maskiert, Links nur zu Google Flights zugelassen. Die Content-Security-Policy sperrt alle anderen Dienste und eingebettete Skripte.
 - **Privates:** Wohnort und Reisen stehen nur auf dem Gerät und im privaten Repository.
+- **Vorauswahl der Tage:** Die Action schickt Abflughafen, Ziel, Zeitraum, Personenzahl und Filter an die öffentlichen MCP-Server von Kiwi.com und lastminute.com. Keine Namen, kein Wohnort, kein Schlüssel. Deren Antworten werden auf Datum, Zahl und Flughafenkürzel geprüft.
 - **Gemeinsamer Speicher:** Alle Apps unter `benediktcohaupt.github.io` teilen sich Speicher und Caches. Diese App nutzt nur `flugpreise.*` und `flugpreise-app-*`.

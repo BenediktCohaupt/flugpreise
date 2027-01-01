@@ -35,5 +35,11 @@ Auf dem iPhone rutschte das Suchfeld beim Öffnen der Tastatur aus dem Bild. Bl�
 - Quelle: Preiskalender von SerpApi (google_flights_calendar). Er nimmt nur einen Flughafen je Abfrage und kennt Handgepäck, Umstiegszeit und Flugdauer nicht. Im Test stimmte sein Preis mit dem der Flugsuche überein.
 - Gleiche Angaben behalten den Verlauf, auch wenn sich die günstigsten Tage ändern. Von Hand gewählte andere Tage zählen dort nicht.
 
+## Version 4: Vorauswahl ohne Google
+- Wunsch: erst Kiwi.com und lastminute.com fragen, wann es wahrscheinlich am günstigsten ist, dann erst Google.
+- Kiwi.com durchsucht den ganzen Zeitraum (höchstens 14 Anfragen, nacheinander, da es nach etwa 15 schnellen ablehnt). lastminute.com kann nur feste Tage und prüft die fünf besten gegen. Gewertet wird der Mittelwert.
+- Beide laufen über die öffentlichen MCP-Server der Anbieter. In den geprüften Seiten stand keine Einschränkung für eigene Programme, aber auch keine ausdrückliche Erlaubnis.
+- Findet Kiwi.com nichts, wird Google nicht automatisch gefragt. „Nur Google“ bleibt als Ersatz. Kinder zählen bei lastminute.com als 8 Jahre alt.
+
 ## Offen
 - Auf einem echten iPhone nicht getestet, WebKit fehlt in der Bauumgebung.
