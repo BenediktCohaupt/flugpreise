@@ -98,8 +98,8 @@ function hold(b,fn){let t;const up=()=>{clearTimeout(t);b.classList.remove('down
 
 /* ---------- Blätter ---------- */
 const stage=$('#stage');let sheet=null;
-function openSheet(title,html,init,sub){
- const vor=document.activeElement;closeSheet(true);$$('.sh').forEach(x=>x.remove());const el=document.createElement('div');el.className='sh';el.vor=vor;
+function openSheet(title,html,init,sub,art){
+ const vor=document.activeElement;closeSheet(true);$$('.sh').forEach(x=>x.remove());const el=document.createElement('div');el.className='sh'+(art?' '+art:'');el.vor=vor;
  el.innerHTML=`<div class="pn" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="hd"><h2>${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</h2><button class="ib sq xb" data-x aria-label="Schließen">${ic('x')}</button></div><div class="bd">${html}</div></div>`;
  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-x]'))closeSheet()});
  document.body.append(el);sheet=el;el.offsetWidth;el.classList.add('on');BASIS.forEach(x=>x.inert=true);$('.pn',el).focus({preventScroll:true});griff(el);init&&init(el);return el}
@@ -218,9 +218,9 @@ function shUmkreis(){openSheet('Umkreis',`<label class="f" for="uP" style="margi
  const n=()=>{$('#uN',el).textContent=S.home.plz?aktive().length+' Flughäfen eingeschaltet, höchstens 15 werden gesucht.':''};n();
  $$('[data-km]',el).forEach(b=>b.onclick=()=>{S.km=+b.dataset.km;save();$$('[data-km]',el).forEach(x=>x.setAttribute('aria-pressed',x===b));n()});
  $('#uO',el).onclick=()=>{const x=$('#uP',el).value.trim();if(x===S.home.plz){closeSheet();return}if(!/^\d{5}$/.test(x)){$('#uE',el).textContent='Gib eine Postleitzahl mit fünf Ziffern ein.';return}setzePlz(x,m=>{$('#uE',el).textContent=m},()=>closeSheet())}})}
-function wahl(title,hint,fn,start){openSheet(title,`<label class="f" for="zS" style="margin-top:0">${hint}</label><input id="zS" type="search" maxlength="60" autocomplete="off" autocorrect="off" placeholder="z. B. Rom, Mallorca, BKK"><div id="zL" class="mt" style="min-height:40vh"></div>`,el=>{const i=$('#zS',el);let l=[];
+function wahl(title,hint,fn,start){openSheet(title,`<label class="f" for="zS" style="margin-top:0">${hint}</label><input id="zS" type="search" maxlength="60" autocomplete="off" autocorrect="off" placeholder="z. B. Rom, Mallorca, BKK"><div id="zL" class="mt"></div>`,el=>{const i=$('#zS',el);let l=[];
  const zeig=()=>{const t=i.value.trim();l=t?sucheAP(t):start||[];$('#zL',el).innerHTML=l.length?`<div class="box">${l.map((x,k)=>`<button class="li" data-i="${k}"><span class="t"><b>${esc(x.n)}</b><small>${x.g?'Alle Flughäfen: '+x.c.join(', '):x.c.join(', ')}${x.cc?' · '+esc(land(x.cc)):''}</small></span></button>`).join('')}</div>`:t?'<div class="empty"><b>Nichts gefunden</b>Prüf die Schreibweise oder gib das Kürzel des Flughafens ein.</div>':'';
-  $$('[data-i]',el).forEach(b=>b.onclick=()=>fn(l[+b.dataset.i]))};i.oninput=zeig;zeig();i.focus()})}
+  $$('[data-i]',el).forEach(b=>b.onclick=()=>fn(l[+b.dataset.i]))};i.oninput=()=>{zeig();$('.pn',el).scrollTop=0};zeig();i.focus({preventScroll:true})},'','suche')}
 function shZiel(){const b=[];for(const r of[...S.reisen].reverse())if(r.ziel.c.length&&!b.some(x=>x.n===r.ziel.n))b.push({n:r.ziel.n,c:r.ziel.c,cc:AX[r.ziel.c[0]]?AX[r.ziel.c[0]][3]:'',g:r.ziel.c.length>1});wahl('Ziel','Stadt, Flughafen oder Land',x=>{aendere({ziel:{n:x.n,c:x.c}});closeSheet()},b.slice(0,5))}
 function shAP(){wahl('Abflughafen hinzufügen','Stadt oder Flughafen',x=>{for(const c of x.c){if(!S.plus.includes(c)&&!(S.home.plz&&weit(c)<=S.km))S.plus.push(c);S.aus=S.aus.filter(y=>y!==c)}S.plus=S.plus.slice(-15);save();draw();closeSheet()})}
 function shReisen(){openSheet('Deine Reisen',`${S.reisen.length?`<div class="box">${[...S.reisen].reverse().map(r=>{const e=E[r.id],b=e&&e.sig===sig(r)?beste(e,r):null;return`<button class="li${r.id===(R()||{}).id?' sel':''}" data-r="${r.id}"><span class="t"><b>${esc(r.ziel.n||'Noch kein Ziel')}</b><small>${[zeitraum(r),personen(r)+(personen(r)===1?' Person':' Personen'),r.takt?'Alarm an':''].filter(Boolean).join(' · ')}</small></span>${b?`<b class="num">${eur(b.p)}</b>`:''}${r.id===(R()||{}).id?ic('c'):ic('r')}</button>`}).join('')}</div>`:''}<button class="ib acc w" id="rN" style="margin-top:14px">${ic('p')}<span>Neue Reise</span></button>`,el=>{
@@ -343,6 +343,15 @@ function shSync(){const c=Sync.cfg();openSheet('Verbindung zu GitHub',`<p class=
 
 /* ---------- Start ---------- */
 function fixH(){document.documentElement.style.setProperty('--app-h',(document.documentElement.clientHeight||innerHeight)+'px');glide()}
+/* Das iPhone legt die Tastatur über die Seite und schiebt den Bildschirm hoch, statt die Seite zu verkleinern.
+   Darum den sichtbaren Ausschnitt messen und offene Blätter genau dort einpassen. */
+const vv=window.visualViewport,wurzel=document.documentElement;
+function tastatur(){const h=wurzel.clientHeight,o=Math.max(0,vv.offsetTop),u=Math.max(0,h-o-vv.height),auf=vv.scale<1.05&&h-vv.height>120,war=wurzel.classList.contains('tast');
+ wurzel.classList.toggle('tast',auf);wurzel.style.setProperty('--vo',(auf?o:0)+'px');wurzel.style.setProperty('--vu',(auf?u:0)+'px');
+ if(war&&!auf)scrollTo(0,0);if(auf)feldZeigen()}
+function feldZeigen(){const e=document.activeElement,p=sheet&&$('.pn',sheet);if(!p||!p.contains(e)||!/INPUT|TEXTAREA/.test(e.tagName))return;const a=e.getBoundingClientRect(),b=p.getBoundingClientRect(),oben=b.top+$('.hd',p).offsetHeight+32;
+ if(a.top<oben)p.scrollTop-=oben-a.top;else if(a.bottom>b.bottom-16)p.scrollTop+=Math.min(a.bottom-b.bottom+16,a.top-oben)}
+if(vv){vv.addEventListener('resize',tastatur);vv.addEventListener('scroll',tastatur)}
 let breit=innerWidth;addEventListener('resize',()=>{fixH();if(innerWidth!==breit){breit=innerWidth;if(tab==='Verlauf')draw()}});addEventListener('orientationchange',()=>setTimeout(fixH,300));
 Sync.start();go(tab);fixH();ladeAP();if(job)warten();
 if('serviceWorker'in navigator){const sw=navigator.serviceWorker,alt=!!sw.controller;let frisch=Date.now(),lud=false;

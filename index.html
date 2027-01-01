@@ -159,8 +159,11 @@ p.sub{font-size:12.5px;color:var(--mute);margin:12px 0 6px}
 .tbi{position:absolute;top:6px;bottom:6px;border-radius:26px;background:#ffffff14;left:var(--l,0);right:var(--r,100%);transition:left .32s cubic-bezier(.3,.7,.2,1),right .32s cubic-bezier(.3,.7,.2,1),opacity .2s;pointer-events:none}
 
 /* ---------- Schwebendes Blatt ---------- */
-.sh{position:fixed;inset:0;height:var(--app-h,100dvh);z-index:40;background:#05060acc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .3s var(--kurve);padding:calc(12px + env(safe-area-inset-top)) var(--rr) max(12px,env(safe-area-inset-bottom)) var(--rl)}
+.sh{position:fixed;inset:0;height:var(--app-h,100dvh);z-index:40;background:#05060acc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .3s var(--kurve);padding:calc(12px + env(safe-area-inset-top) + var(--vo,0px)) var(--rr) max(12px,env(safe-area-inset-bottom)) var(--rl)}
+.tast .sh{padding-bottom:calc(12px + var(--vu,0px))}   /* Tastatur offen: Blatt nur im sichtbaren Teil */
 .sh.on{opacity:1}
+/* Suchblatt: volle Höhe, Feld steht oben fest. Nur einblenden statt hochfahren, sonst verschiebt das iPhone den Bildschirm */
+.sh.suche .pn{height:100%}.sh.suche.on .pn{transition:none}
 .sh .pn{width:100%;max-width:560px;max-height:100%;overflow:auto;background:var(--s1);border-radius:var(--r4);padding:0 16px 16px;transform:translateY(calc(100% + 24px));transition:transform .32s var(--kurve);overscroll-behavior:contain}
 .sh.on .pn{transform:none}.sh .pn:focus{outline:0}
 .sh .hd::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#ffffff3d}

@@ -26,5 +26,8 @@ Ziel eingeben und die günstigsten Flüge ab allen Flughäfen in der Nähe sehen
 ## Rechts-Check
 Technischer Check, keine Rechtsberatung. Stufe A, privat (Annahme): nur eigener Haushalt, `noindex` gesetzt. Beim Öffnen keine Anfrage an fremde Server, keine Cookies, keine Statistik, keine Logos.
 
+## Version 2: Tastatur
+Auf dem iPhone rutschte das Suchfeld beim Öffnen der Tastatur aus dem Bild. Blätter passen sich jetzt an den sichtbaren Teil über der Tastatur an (`visualViewport`), das Suchblatt hat eine feste Höhe mit dem Feld oben und wird nur eingeblendet. Geprüft mit nachgestellter Tastatur in Chromium.
+
 ## Offen
 - Auf einem echten iPhone nicht getestet, WebKit fehlt in der Bauumgebung.
