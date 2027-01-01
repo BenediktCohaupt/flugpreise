@@ -36,7 +36,7 @@ function cleanR(r){r=ob(r);if(!/^[a-z0-9]{4,24}$/.test(r.id||''))return null;con
 const MAXR=12;
 function cleanS(s){s=ob(s);const h=ob(s.home),hl=Number.isFinite(h.lat)&&Number.isFinite(h.lon),ids=new Set();
  return{v:1,home:{plz:/^\d{5}$/.test(h.plz||'')&&hl?h.plz:'',lat:hl?num(h.lat,-90,90,0):0,lon:hl?num(h.lon,-180,180,0):0},km:int(s.km,25,400,150),aus:iata(s.aus,60),plus:iata(s.plus,15),rate:num(s.rate,0,2,.3),kpreis:int(s.kpreis,0,300,35),
-  reisen:arr(s.reisen).map(cleanR).filter(r=>r&&!ids.has(r.id)&&ids.add(r.id)).slice(0,MAXR)}}
+  reisen:arr(s.reisen).map(cleanR).filter(r=>r&&!ids.has(r.id)&&ids.add(r.id)).slice(0,40)}}
 const neueR=()=>cleanR({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),erw:2});
 let S=cleanS(LS.get('state',null)),akt=LS.get('akt','');
 const R=()=>S.reisen.find(r=>r.id===akt)||S.reisen[S.reisen.length-1]||null;
@@ -54,12 +54,20 @@ function cleanE(e){e=ob(e);if(e.v!==1||!/^[a-z0-9]{4,24}$/.test(e.id||''))return
  for(const a of iata(Object.keys(ob(e.verlauf)),15)){const x=ob(e.verlauf[a]);o.verlauf[a]={g:reihe(x.g,120),e:reihe(x.e,400)}}
  const al=ob(e.alarm);if(al.p>0)o.alarm={p:int(al.p,1,999999),at:int(al.at,0,9e15),von:ap3(al.von||''),grund:str(al.grund,200)};return o}
 const E={};for(const r of S.reisen){const e=cleanE(LS.get('erg.'+r.id,null));if(e)E[r.id]=e}
+try{for(const k of Object.keys(localStorage))if(k.startsWith(PFX+'.erg.')&&!S.reisen.some(r=>k===PFX+'.erg.'+r.id))localStorage.removeItem(k)}catch(e){} /* Ergebnisse gelöschter Reisen */
 function setErg(id,d){const e=cleanE(d);if(!e||e.id!==id||(E[id]&&E[id].at>e.at))return;E[id]=e;LS.set('erg.'+id,e)}
 const cleanK=k=>{k=ob(k);return Number.isFinite(k.frei)?{frei:int(k.frei,0,1e7),plan:int(k.plan,0,1e7),std:int(k.std,0,1e7),name:str(k.name,40),at:int(k.at,0,9e15)}:null};
 let K=cleanK(LS.get('konto',null));function setKonto(k){k=cleanK(k);if(k&&(!K||k.at>=K.at)){K=k;LS.set('konto',k)}}
+/* Stand des Preisalarms: wann welche Reise automatisch gesucht wurde, halt = pausiert */
+const cleanA=a=>{const o={};for(const[k,v]of Object.entries(ob(a)).slice(0,60))if(/^[a-z0-9]{4,24}$/.test(k))o[k]=int(v,0,9e15);return o};
+let AU=cleanA(LS.get('auto',null));function setAuto(a){AU=cleanA(a);LS.set('auto',AU)}
 /* Gleiche Kennung wie in der Action: nur dann passen Ergebnis und Angaben zusammen */
 const sig=r=>JSON.stringify([r.ziel.c,r.art,r.hin,r.art===1?r.rueck:'',r.erw,r.kin,r.babS,r.babL,r.hand,r.stops,r.umMin,r.umMax,r.maxD,r.zHin,r.zRue,r.klasse,r.ohneAl]);
 const erg=()=>{const r=R();return r?E[r.id]||null:null},passt=()=>{const r=R(),e=erg();return!!r&&!!e&&e.sig===sig(r)};
+/* Angaben, zu denen die gezeigten Preise gehören: Personen und Art aus dem Ergebnis, nicht aus dem Formular */
+function zuErg(r,e){let a=[];try{a=arr(JSON.parse(e.sig))}catch(x){}return a.length<8?r:{...r,art:a[1]===2?2:1,hin:okIso(a[2])?a[2]:r.hin,rueck:okIso(a[3])?a[3]:'',erw:int(a[4],1,9),kin:int(a[5],0,8),babS:int(a[6],0,4),babL:int(a[7],0,4)}}
+/* Nur Flughäfen, die noch eingeschaltet sind */
+const sicht=(o,r)=>Object.entries(o).filter(([c])=>r.ab.includes(c));
 
 /* ---------- Flughäfen ---------- */
 let AP=null,ST=[],AX={};
@@ -129,7 +137,7 @@ function draw(){const v=V[tab],y=v.scrollTop,t=$('.tage',v),x=t?t.scrollLeft:0;D
 
 /* ---------- Kopf ---------- */
 const zeitraum=r=>!r.hin?'':r.art===1&&r.rueck?kurz(r.hin)+' bis '+kurz(r.rueck):kurz(r.hin);
-const beste=(e,r,mit)=>{let b=null;for(const[a,x]of Object.entries(e?e.ab:{}))if(x.p){const p=mit?gesamt(a,x.p,r):x.p;if(!b||p<b.p)b={a,p,x}}return b};
+const beste=(e,r,mit)=>{let b=null;for(const[a,x]of e?sicht(e.ab,r):[])if(x.p){const p=mit?gesamt(a,x.p,r):x.p;if(!b||p<b.p)b={a,p,x}}return b};
 function head(){const r=R(),e=passt()?erg():null,b=e&&beste(e,r),g=e&&beste(e,r,true);
  $('#pbN').textContent=r?r.ziel.n||'Neue Reise':'Neue Reise';$('#pbT').textContent=r?zeitraum(r):'';$('.pb .pbx').style.visibility=job?'visible':'hidden';$('#pbI').style.width=job?Math.round(fortschritt()*100)+'%':'0';
  $('#tPK').textContent=b?'Ab '+apK(b.a):'Günstigster Flug';$('#tPV').textContent=b?eur(b.p):job&&job.rid===(r||{}).id?'Sucht …':'Noch offen';$('#tPV').className='num'+(b&&b.x.lv==='low'?' good':'');
@@ -184,11 +192,11 @@ function dReise(){const v=$('#vReise'),r=R();if(!r){v.innerHTML=`<div class="in"
   <p class="hint" style="margin-top:8px">${r.modus==='genau'?'Eine Abfrage je Flughafen, mit Preisverlauf.':'Eine Abfrage für alle zusammen. Spart Kontingent, zeigt aber nicht jeden Flughafen und keinen Verlauf von Google.'}${r.flex?' Dazu '+2*r.flex+' für die Nachbartage.':''}</p></div>
  <h3 class="g" id="hAl">Preisalarm</h3><div class="box pad"><label class="f" style="margin-top:0">Automatisch suchen alle</label>${seg('takt',r.takt,[[0,'Aus'],[1,'1 Tag'],[3,'3 Tage'],[7,'7 Tage']],'Automatisch suchen alle')}
   <label class="f" for="wu">Wunschpreis für alle zusammen in €</label><input id="wu" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Ohne Wunschpreis" value="${r.wunsch||''}">
-  <p class="hint" style="margin-top:8px">${r.takt?`Braucht etwa ${abfragen(mon)} im Monat${K&&K.plan?' von '+K.plan:''}. `:''}Du bekommst eine Mail von GitHub, wenn der Wunschpreis erreicht ist oder der Preis mindestens 20 % unter dem mittleren Preis liegt.</p>${mon&&K&&K.plan&&alleMonat()>K.plan-20?`<div class="err">${ic('w').replace('class="i"','class="i" style="width:16px;height:16px;vertical-align:-3px"')} Alle Alarme zusammen brauchen ${alleMonat()} im Monat. Das ist mehr als dein Kontingent hergibt. Nimm einen größeren Abstand, weniger Flughäfen oder den Überblick.</div>`:''}</div>
+  <p class="hint" style="margin-top:8px">${r.takt?`Braucht etwa ${abfragen(mon)} im Monat${K&&K.plan?' von '+K.plan:''}. `:''}Du bekommst eine Mail von GitHub, wenn der Wunschpreis erreicht ist oder der Preis mindestens 20 % unter dem mittleren Preis liegt.</p>${r.takt&&(AU.halt||AU[r.id])?`<p class="${AU.halt?'err':'hint'}" style="margin-top:6px">${AU.halt?'Pausiert seit '+wann(AU.halt)+': Das Kontingent reicht nicht, 20 Abfragen bleiben für Suchen von Hand frei.':'Zuletzt automatisch gesucht '+wann(AU[r.id])+'.'}</p>`:''}${mon&&K&&K.plan&&alleMonat()>K.plan-20?`<div class="err">${ic('w').replace('class="i"','class="i" style="width:16px;height:16px;vertical-align:-3px"')} Alle Alarme zusammen brauchen ${alleMonat()} im Monat. Das ist mehr als dein Kontingent hergibt. Nimm einen größeren Abstand, weniger Flughäfen oder den Überblick.</div>`:''}</div>
  <button class="ib acc w" id="rS" style="margin-top:20px"${f||job?' disabled':''}>${job?'Suche läuft':f?'Flüge suchen':'Flüge suchen ('+abfragen(n)+')'}</button>${f?`<p class="hint" style="margin-top:8px;text-align:center;max-width:none">${f}</p>`:''}
  <h3 class="g" style="margin-top:32px">Reise löschen</h3><div class="box pad"><button class="ib w red hold" id="rX"><span>Halten: Löschen</span></button></div></div>`;
  const on=(s,fn)=>{const e=$(s,v);if(e)e.onclick=fn};
- on('#rV',shSync);on('#rZ',shZiel);on('#rU',shUmkreis);on('#rP',()=>shAP());on('#rS',suchen);
+ on('#rV',shSync);on('#rZ',shZiel);on('#rU',shUmkreis);on('#rP',()=>shAP());on('#rS',()=>suchen(true));
  $('#dH').onchange=e=>{const a=r.hin,x=e.target.value;if(!okIso(x))return aendere({hin:''});aendere({hin:x,...(r.rueck&&r.rueck<x?{rueck:a&&okIso(a)?plus(x,Math.round((dt(r.rueck)-dt(a))/864e5)):''}:{})})};
  if($('#dR'))$('#dR').onchange=e=>aendere({rueck:okIso(e.target.value)?e.target.value:''});
  $$('[data-k]',v).forEach(b=>b.onclick=()=>{const k=b.dataset.k,x=b.dataset.v;aendere({[k]:k==='modus'?x:+x,...(k==='stops'&&+x===1?{umMin:0,umMax:0}:{})})});
@@ -228,12 +236,12 @@ const hm=t=>t?t.slice(11).padStart(5,'0'):'',plusT=(a,b)=>{if(!a||!b)return'';co
 const stopT=f=>f.s.length===1?'Direkt':(f.s.length-1)+(f.s.length===2?' Umstieg':' Umstiege')+(f.u.length?' ('+f.u.map(x=>x[0]+' '+dauer(x[1])).join(', ')+')':'');
 const airl=f=>[...new Set(f.s.map(x=>x[4]))].join(', ');
 const reiheF=(f,c,i,r)=>{const a=f.s[0],z=f.s[f.s.length-1];return`<button class="li fl" data-f="${c}/${i}"><span class="t"><b>${hm(a[1])} bis ${hm(z[3])}${plusT(a[1],z[3])}</b><small>${esc(airl(f))} · ${dauer(f.d)}<br>${esc(stopT(f))}</small></span><span class="pr"><b>${eur(sortiert==='g'?gesamt(c,f.p,r):f.p)}</b>${personen(r)>1?`<small>${eur((sortiert==='g'?gesamt(c,f.p,r):f.p)/personen(r))} p. P.</small>`:''}</span></button>`};
-const laeuft=r=>job&&job.rid===r.id?`<div class="kib"><div class="bl"><span>${esc(job.label)}</span><b class="kpc">${Math.round(fortschritt()*100)} %</b></div><span class="pbx"><i class="kpb" style="width:${fortschritt()*100}%"></i></span><small class="kst">${esc(stufe())}</small><button class="ib kix"${lange()||job.halt?'':' hidden'}>Abbrechen</button></div>`:'';
+const laeuft=r=>job&&job.rid===r.id?`<div class="kib"><div class="bl"><span>${esc(job.label)}</span><b class="kpc">${Math.round(fortschritt()*100)} %</b></div><span class="pbx"><i class="kpb" style="width:${fortschritt()*100}%"></i></span><small class="kst">${esc(stufe())}</small><button class="ib kix"${lange()||job.halt?'':' hidden'}>Nicht mehr warten</button></div>`:'';
 const leerF=r=>{const f=fehlt(r);return`<div class="empty" style="padding-top:48px"><b>Noch keine Flüge</b>${f||'Alles bereit. Tippe unten auf die Lupe.'}${f?'<button class="ib w" data-zu style="margin-top:18px">Zu den Angaben</button>':''}</div>`};
-function kopfzeile(r,e){return passt()?`<p class="hint" style="margin:10px 4px 0">Stand ${wann(e.at)}. Preise für ${personen(r)===1?'eine Person':'alle '+personen(r)+' zusammen'}, ${r.art===1?'hin und zurück':'nur hin'}.</p>`:`<div style="margin-top:10px">${warn('Du hast die Angaben seit der letzten Suche geändert. Diese Preise gehören noch zu den alten Angaben.')}</div>`}
-function dFluege(){const v=$('#vFluege'),r=R();if(!r){v.innerHTML=`<div class="in">${leerR()}</div>`;leerK(v);return}const e=erg();
+function kopfzeile(r,e){const n=r.ab.filter(c=>!e.ab[c]),z=n.length?`<p class="hint" style="margin:6px 4px 0">Noch nicht gesucht: ${n.map(c=>esc(apN(c))).join(', ')}.</p>`:'';return(passt()?`<p class="hint" style="margin:10px 4px 0">Stand ${wann(e.at)}. Preise für ${personen(r)===1?'eine Person':'alle '+personen(r)+' zusammen'}, ${r.art===1?'hin und zurück':'nur hin'}.</p>`:`<div style="margin-top:10px">${warn('Du hast die Angaben seit der letzten Suche geändert. Diese Preise gehören noch zu den alten Angaben.')}</div>`)+z}
+function dFluege(){const v=$('#vFluege');let r=R();if(!r){v.innerHTML=`<div class="in">${leerR()}</div>`;leerK(v);return}const e=erg();
  if(!e){v.innerHTML=`<div class="in">${laeuft(r)}${job&&job.rid===r.id?'':leerF(r)}</div>`;leerK(v);return}
- const wert=(c,x)=>sortiert==='g'?gesamt(c,x.p,r):sortiert==='d'?Math.min(...x.f.map(f=>f.d)):x.p,l=Object.entries(e.ab).sort(([a,x],[b,y])=>!x.p-!y.p||(x.p?wert(a,x)-wert(b,y):0));
+ r=zuErg(r,e);const wert=(c,x)=>sortiert==='g'?gesamt(c,x.p,r):sortiert==='d'?Math.min(...x.f.map(f=>f.d)):x.p,l=sicht(e.ab,r).sort(([a,x],[b,y])=>!x.p-!y.p||(x.p?wert(a,x)-wert(b,y):0));
  const mit=l.filter(x=>x[1].p),ohne=l.filter(x=>!x[1].p),hier=beste(e,r),tage=e.tage.length?[...e.tage,{d:0,hin:hier?hier.x.f[0].hin:r.hin,rueck:hier?hier.x.f[0].rueck:r.rueck,p:hier?hier.p:0,von:hier?hier.a:''}].sort((a,b)=>a.d-b.d):[],min=Math.min(...tage.filter(t=>t.p).map(t=>t.p));
  v.innerHTML=`<div class="in">${laeuft(r)}${seg('so',sortiert,[['p','Preis'],['g','Mit Anfahrt'],['d','Dauer']],'Sortieren')}
  ${tage.length?`<div class="tage">${tage.map(t=>`<button class="tagk" data-d="${t.d}" aria-current="${t.d===0}"><small>${WT[dt(t.hin).getDay()]} ${kurz(t.hin)}${t.rueck?' bis '+kurz(t.rueck):''}</small><b class="${t.p&&t.p===min?'good':''}">${t.p?eur(t.p):t.err?'Fehler':'Keine'}</b><small>${t.von?'ab '+esc(apK(t.von)):'&nbsp;'}</small></button>`).join('')}</div>`:''}
@@ -253,11 +261,11 @@ const leerR=()=>'<div class="empty" style="padding-top:48px"><b>Noch keine Reise
 function leerK(v){$$('[data-zu]',v).forEach(b=>b.onclick=()=>R()?go('Reise'):neu());$$('.kix',v).forEach(b=>b.onclick=abbrechen)}
 function shTag(t){openSheet(lang(t.hin)+(t.rueck?' bis '+lang(t.rueck):''),`<p class="hint">${t.p?`Ab ${eur(t.p)}, günstigster Abflug ${esc(apN(t.von))}.`:esc(FE[t.err||'leer'])} Übernimm die Tage, um alle Flughäfen einzeln zu vergleichen.</p><button class="ib acc w" id="tU" style="margin-top:14px">Diese Tage übernehmen</button>${t.u?ext(t.u,ic('e')+'<span>Bei Google Flights ansehen</span>','ib w mt'):''}`,el=>{$('#tU',el).onclick=()=>{aendere({hin:t.hin,...(t.rueck?{rueck:t.rueck}:{})});closeSheet();toast('Übernommen. Such jetzt neu, dann siehst du die Preise je Flughafen.')}})}
 const strecke=f=>f.s.map((x,i)=>`<div class="sg"><span class="ln"><i></i><i></i></span><div><b>${hm(x[1])} ${esc(apN(x[0]))} (${x[0]})</b><small>${esc(x[4])} ${esc(x[5])}</small><b>${hm(x[3])}${plusT(f.s[0][1],x[3])} ${esc(apN(x[2]))} (${x[2]})</b></div></div>${f.u[i]?`<div class="um${f.u[i][1]>=60&&f.u[i][1]<=300&&!f.u[i][2]?' ok':''}">${dauer(f.u[i][1])} Umstieg in ${esc(apN(f.u[i][0]))}${f.u[i][2]?', über Nacht':f.u[i][1]<60?', sehr knapp':f.u[i][1]>300?', sehr lang':''}</div>`:''}`).join('');
-let rueckE=null;
-function shFlug(c,f){const r=R(),e=erg(),an=fahrt(c,r),ko=kofferP(r),u=e.ab[c].u;rueckE=null;const html=()=>`<p class="hint">${f.hin?lang(f.hin):''} · ${dauer(f.d)}${f.c!==null?` · ${f.c===0?'übliche':Math.abs(f.c)+' % '+(f.c<0?'weniger':'mehr')} Emissionen`:''}</p>${strecke(f)}
+const RU=new Map(); /* Rückflüge je Hinflug */
+function shFlug(c,f){const e=erg(),r=zuErg(R(),e),gilt=passt(),an=fahrt(c,r),ko=kofferP(r),u=e.ab[c].u,html=()=>{const rueckE=RU.get(f.t);return`<p class="hint">${f.hin?lang(f.hin):''} · ${dauer(f.d)}${f.c!==null?` · ${f.c===0?'übliche':Math.abs(f.c)+' % '+(f.c<0?'weniger':'mehr')} Emissionen`:''}</p>${strecke(f)}
  <div class="box" style="margin-top:8px"><div class="kv"><span>${r.art===1?'Hin- und Rückflug':'Flug'}${personen(r)>1?', '+personen(r)+' Personen':''}</span><b class="num">${eur(f.p)}</b></div>${ko?`<div class="kv"><span>${r.koffer} × Aufgabegepäck, geschätzt</span><b class="num">${eur(ko)}</b></div>`:''}${an?`<div class="kv"><span>Fahrt zum Flughafen, geschätzt</span><b class="num">${eur(an)}</b></div>`:''}${an||ko?`<div class="kv sum"><span>Zusammen etwa</span><b class="num">${eur(gesamt(c,f.p,r))}</b></div>`:''}</div>
- ${f.t?`<h3 class="g">Rückflüge${f.rueck?' am '+lang(f.rueck):''}</h3>${job&&job.art==='rueck'?laeuft(r):rueckE?rueckE.length?`<div class="box">${rueckE.map(x=>`<div class="li fest"><span class="t"><b>${hm(x.s[0][1])} bis ${hm(x.s[x.s.length-1][3])}${plusT(x.s[0][1],x.s[x.s.length-1][3])}</b><small>${esc(airl(x))} · ${dauer(x.d)}<br>${esc(stopT(x))}</small></span><b class="num">${eur(x.p)}</b></div>`).join('')}</div><p class="hint" style="margin-top:6px">Preise gelten für Hin- und Rückflug zusammen.</p>`:'<p class="hint">Keine passenden Rückflüge gefunden.</p>':`<button class="ib w" id="fR">Rückflüge zeigen (1 Abfrage)</button>`}`:''}
- ${u?ext(u,ic('e')+'<span>Bei Google Flights öffnen</span>','ib acc w mt'):''}<p class="hint mt">Vor dem Buchen auch auf der Seite der Airline nachsehen. Gepäck und Sitzplatz kosten dort oft extra.</p>`;
+ ${f.t?`<h3 class="g">Rückflüge${f.rueck?' am '+lang(f.rueck):''}</h3>${job&&job.art==='rueck'&&job.t===f.t?laeuft(r):rueckE?rueckE.length?`<div class="box">${rueckE.map(x=>`<div class="li fest"><span class="t"><b>${hm(x.s[0][1])} bis ${hm(x.s[x.s.length-1][3])}${plusT(x.s[0][1],x.s[x.s.length-1][3])}</b><small>${esc(airl(x))} · ${dauer(x.d)}<br>${esc(stopT(x))}</small></span><b class="num">${eur(x.p)}</b></div>`).join('')}</div><p class="hint" style="margin-top:6px">Preise gelten für Hin- und Rückflug zusammen.</p>`:'<p class="hint">Keine passenden Rückflüge gefunden.</p>':gilt?`<button class="ib w" id="fR">Rückflüge zeigen (1 Abfrage)</button>`:'<p class="hint">Du hast die Angaben geändert. Such zuerst neu, dann lassen sich die Rückflüge laden.</p>'}`:''}
+ ${u?ext(u,ic('e')+'<span>Bei Google Flights öffnen</span>','ib acc w mt'):''}<p class="hint mt">Vor dem Buchen auch auf der Seite der Airline nachsehen. Gepäck und Sitzplatz kosten dort oft extra.</p>`};
  const init=el=>{const b=$('#fR',el);if(b)b.onclick=()=>starte('rueck','Sucht Rückflüge',{reise:paket(r),t:f.t,von:c,hin:f.hin,rueck:f.rueck},25);$$('.kix',el).forEach(x=>x.onclick=abbrechen)};
  openSheet(apN(c)+' nach '+(AX[f.s[f.s.length-1][2]]?apN(f.s[f.s.length-1][2]):r.ziel.n),html(),init);sheet.neu=()=>redrawSheet(html(),init)}
 
@@ -265,7 +273,7 @@ function shFlug(c,f){const r=R(),e=erg(),an=fahrt(c,r),ko=kofferP(r),u=e.ab[c].u
 let spanne=60;
 const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:0};
 function dVerlauf(){const v=$('#vVerlauf'),r=R(),e=erg();if(!r||!e){v.innerHTML=`<div class="in">${!r?leerR():laeuft(r)||leerF(r).replace('Noch keine Flüge','Noch kein Verlauf')}</div>`;leerK(v);return}
- const seit=spanne?Date.now()/1000-spanne*86400:0,l=Object.entries(e.verlauf).map(([c,x])=>({c,g:x.g.filter(p=>p[0]>=seit),e:x.e.filter(p=>p[0]>=seit),x:e.ab[c]||{}})).filter(x=>x.g.length+x.e.length),alleP=l.flatMap(x=>[...x.g,...x.e]);
+ const seit=spanne?Date.now()/1000-spanne*86400:0,l=sicht(e.verlauf,r).map(([c,x])=>({c,g:x.g.filter(p=>p[0]>=seit),e:x.e.filter(p=>p[0]>=seit),x:e.ab[c]||{}})).filter(x=>x.g.length+x.e.length),alleP=l.flatMap(x=>[...x.g,...x.e]);
  const letzte=x=>x.x.p||(x.e[x.e.length-1]||x.g[x.g.length-1])[1];l.sort((a,b)=>letzte(a)-letzte(b));
  if(!alleP.length){v.innerHTML=`<div class="in">${laeuft(r)}<div class="empty" style="padding-top:48px"><b>Noch kein Verlauf</b>Er entsteht, sobald eine Suche Preise gefunden hat.</div></div>`;leerK(v);return}
  const xs=alleP.map(p=>p[0]),x0=Math.min(...xs),x1=Math.max(...xs,x0+86400);
@@ -289,27 +297,28 @@ function bild(el,d,x0,x1,Y){const s=$('svg',el),W=s.clientWidth||320,H=132,L=44,
  s.addEventListener('pointerdown',zeig);s.addEventListener('pointermove',zeig);s.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){k.setAttribute('visibility','hidden');w.textContent=ruhe}})}
 
 /* ---------- Suche ---------- */
-const JOB=j=>{j=ob(j);return/^[a-z0-9]{6,32}$/.test(j.id||'')&&Date.now()-j.t0<864e5&&['suche','rueck'].includes(j.art)?{id:j.id,art:j.art,rid:str(j.rid,24),label:str(j.label,80),exp:int(j.exp,10,300),t0:int(j.t0,0,9e15),halt:''}:null};
+const JOB=j=>{j=ob(j);return/^[a-z0-9]{6,32}$/.test(j.id||'')&&Date.now()-j.t0<864e5&&['suche','rueck'].includes(j.art)?{id:j.id,art:j.art,rid:str(j.rid,24),label:str(j.label,80),t:str(j.t,3000),exp:int(j.exp,10,300),t0:int(j.t0,0,9e15),halt:''}:null};
 let job=JOB(LS.get('job',null)),sendet=false,wt=0,pt=0;if(job&&job.art==='rueck')job=null; /* das Blatt dazu ist nach dem Neustart zu */
 const fortschritt=()=>job?Math.min(.97,1-Math.exp(-(Date.now()-job.t0)/1000/job.exp*1.6)):0;
 const lange=()=>!!job&&Date.now()-job.t0>Math.max(15e4,job.exp*3000);
 const stufe=()=>{const t=(Date.now()-job.t0)/1000;return job.halt||(t>600?'Noch keine Antwort. Du kannst warten oder abbrechen und es neu versuchen.':t<5?'Auftrag geht an GitHub …':t<20?'Die Suche startet …':t<job.exp*1.6?'Google Flights wird abgefragt …':'Dauert heute etwas länger …')};
 const paket=r=>{const{koffer,...x}=cleanR(r);if(x.art===2)x.rueck='';return x};
-function suchen(){const r=R();if(!r){neu();return}if(job){toast(job.label+' …');if(tab!=='Fluege')go('Fluege');return}abSetzen();const f=fehlt(r);if(f){if(tab!=='Reise')go('Reise');toast(f);return}if(!Sync.an()){shSync();return}
+/* mitPreis: Der Knopf zeigte die Kosten schon. Die Lupe nennt sie erst hier. */
+function suchen(mitPreis){const r=R();if(!r){neu();return}if(job){toast(job.label+' …');if(tab!=='Fluege')go('Fluege');return}abSetzen();const f=fehlt(r);if(f){if(tab!=='Reise')go('Reise');toast(f);return}if(!Sync.an()){shSync();return}
  const n=kosten(r),los=()=>{closeSheet(true);starte('suche','Sucht Flüge ab '+(r.ab.length===1?apN(r.ab[0]):r.ab.length+' Flughäfen'),{reise:paket(r)},25+n*4)};
  if(K&&K.frei<n&&Date.now()-K.at<6*36e5){openSheet('Zu wenige Abfragen',`<p class="hint">Diese Suche braucht ${abfragen(n)}, frei sind noch ${K.frei}. Schalte Flughäfen aus, nimm den Überblick oder feste Tage.</p><button class="ib acc w" id="zO" style="margin-top:14px">Angaben ändern</button>`,el=>{$('#zO',el).onclick=()=>{closeSheet();go('Reise')}});return}
  const e=erg(),frisch=passt()&&Date.now()-e.at<36e5&&r.ab.every(c=>e.ab[c])&&e.modus===r.modus;
- if(n>8||frisch){openSheet(frisch?'Gerade erst gesucht':'Viele Abfragen',`<p class="hint">${frisch?`Die Preise sind ${wann(e.at)} geholt. Ein neuer Versuch innerhalb einer Stunde bringt meist dieselben Preise.`:`Diese Suche braucht ${abfragen(n)}${K?' von '+K.frei+' freien':''}. Mit weniger Flughäfen oder dem Überblick wird es günstiger.`}</p><button class="ib acc w" id="zJ" style="margin-top:14px">Trotzdem suchen</button><button class="ib w" data-x style="margin-top:8px">Abbrechen</button>`,el=>{$('#zJ',el).onclick=los});return}los()}
+ if(n>8||frisch||!mitPreis){openSheet(frisch?'Gerade erst gesucht':n>8?'Viele Abfragen':'Flüge suchen',`<p class="hint">${frisch?`Die Preise sind ${wann(e.at)} geholt. Ein neuer Versuch innerhalb einer Stunde bringt meist dieselben Preise.`:`Diese Suche braucht ${abfragen(n)}${K?' von '+K.frei+' freien':''}. ${n>8?'Mit weniger Flughäfen oder dem Überblick wird es günstiger.':'Gesucht wird ab '+esc(r.ab.map(apK).join(', '))+'.'}`}</p><button class="ib acc w" id="zJ" style="margin-top:14px">${frisch||n>8?'Trotzdem suchen':'Suchen'}</button><button class="ib w" data-x style="margin-top:8px">Abbrechen</button>`,el=>{$('#zJ',el).onclick=los});return}los()}
 async function starte(art,label,daten,exp){if(job||sendet){toast('Warte kurz, eine Suche läuft noch');return}if(!Sync.an()){shSync();return}sendet=true;
- try{const id=await Sync.Suche.auftrag({art,...daten});job={id,art,rid:daten.reise.id,label,exp,t0:Date.now(),halt:''};LS.set('job',job);if(art==='suche'&&tab!=='Verlauf')go('Fluege');else neuZ();warten()}catch(e){toast(e.message||'Der Auftrag kam nicht an')}finally{sendet=false}}
+ try{const id=await Sync.Suche.auftrag({art,...daten});job={id,art,rid:daten.reise.id,label,t:daten.t||'',exp,t0:Date.now(),halt:''};LS.set('job',job);if(art==='suche'&&tab!=='Verlauf')go('Fluege');else neuZ();warten()}catch(e){toast(e.message||'Der Auftrag kam nicht an')}finally{sendet=false}}
 function neuZ(){if(sheet&&sheet.neu)sheet.neu();draw()}
-function abbrechen(){job=null;LS.weg('job');warten();neuZ();toast('Suche abgebrochen')}
+function abbrechen(){job=null;LS.weg('job');warten();neuZ();toast('Die Abfragen laufen weiter und zählen mit. Das Ergebnis erscheint beim nächsten Öffnen.')}
 function warten(){clearTimeout(wt);clearInterval(pt);if(!job)return;
  pt=setInterval(()=>{if(!job)return clearInterval(pt);const p=Math.round(fortschritt()*100);$$('.kpc').forEach(e=>e.textContent=p+' %');$$('.kpb').forEach(e=>e.style.width=p+'%');$$('.kst').forEach(e=>e.textContent=stufe());$$('.kix').forEach(e=>e.hidden=!lange()&&!job.halt);$('#pbI').style.width=p+'%';$('#tbGo').style.setProperty('--p',fortschritt())},500);
  job.halt='';const tick=async()=>{if(!job)return;const j=job;let a=null;try{a=await Sync.Suche.abholen(j.id);j.halt=''}catch(e){if(job!==j)return;j.halt='Angehalten: '+(e.message||'keine Verbindung')+'. Geht von selbst weiter.'}
   if(job!==j)return;if(a){fertig(a.d,j);a.weg();return}const alt=Date.now()-j.t0;wt=setTimeout(tick,j.halt||alt>12e4?15000:3000)};wt=setTimeout(tick,Math.max(0,12000-(Date.now()-job.t0)))}
 function fertig(d,j){job=null;LS.weg('job');clearInterval(pt);if(d.konto)setKonto(d.konto);if(!d.ok){neuZ();toast(FE[err(d.err)]||'Die Suche hat nicht geklappt');return}
- if(j.art==='rueck'){rueckE=arr(d.fl).map(cleanF).filter(Boolean);neuZ();return}
+ if(j.art==='rueck'){RU.set(j.t,arr(d.fl).map(cleanF).filter(Boolean));neuZ();if(!sheet)toast('Die Rückflüge sind da. Öffne den Flug noch einmal.');return}
  setErg(j.rid,d.erg);const e=E[j.rid],r=S.reisen.find(x=>x.id===j.rid);auf.clear();neuZ();const b=r&&e&&beste(e,r);toast(b?`Ab ${eur(b.p)} von ${apN(b.a)}`:'Keine Flüge mit diesen Wünschen gefunden')}
 
 /* ---------- Optionen ---------- */

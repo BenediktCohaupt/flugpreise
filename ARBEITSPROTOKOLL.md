@@ -14,6 +14,7 @@ Ziel eingeben und die günstigsten Flüge ab allen Flughäfen in der Nähe sehen
 - Design-Check in drei Größen und Technik-Check durchgeführt. Behoben: gemeinsame Preisachse drückte günstige Flughäfen platt, abgekürzte Beschriftungen, Flughafenliste wird beim Laden geprüft.
 - Echte Abfragen ab Dortmund, Düsseldorf, Köln/Bonn und Frankfurt: Google liefert Verlauf und übliche Spanne nur für manche Strecken und Termine. Fehlt er, baut die App ihn aus eigenen Abfragen auf. Mit Handgepäck-Filter fallen Airlines ohne Preisangabe weg, zum Beispiel Eurowings.
 - Ganzer Ablauf mit nachgebauten Antworten von GitHub und SerpApi getestet.
+- Unabhängige Zweitmeinung: 10 Funde, alle nachgestellt und behoben. Unter anderem: Änderungen zweier Geräte an derselben Reise bleiben erhalten, der Alarm prüft jeden Flughafen gegen seinen eigenen Verlauf und auch die Nachbartage, die Lupe nennt zuerst die Kosten, ein pausierter Alarm ist sichtbar.
 
 ## Eigene Entscheidungen
 - Umkreis 150 km Luftlinie um die Postleitzahl, 0,30 € je km Fahrt, 35 € je Koffer und Strecke. Alles einstellbar.
