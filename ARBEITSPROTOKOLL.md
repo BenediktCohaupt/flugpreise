@@ -62,5 +62,16 @@ Auf dem iPhone rutschte das Suchfeld beim Öffnen der Tastatur aus dem Bild. Bl�
 - Preise zu einem anderen Ziel werden ausgeblendet. Bei anderen Änderungen steht dabei, welche Angabe vorher galt.
 - Annahme: Fällt Kiwi.com während der Ursachensuche aus, nennt die App keine Ursache, statt zu raten.
 
+## Version 8: Kalender, Vergleich, Verlauf, anderer Rückflugort
+- Wunsch: übersichtlicher, erst nach der Suche über das Beobachten entscheiden, zurück von einem anderen Ort (hin nach Kota Kinabalu, zurück ab Sumatra).
+- Günstigste Tage als Säulen und im Kalender mit Balken und Preis je Hinflugtag. Die Höhe zeigt den Unterschied, nicht den vollen Preis. Die gewählte Reise ist als Band markiert.
+- Abflughäfen als Balken (blau Flug, grau Anfahrt und Koffer, geschätzt), Flüge nur für den gewählten Flughafen, mit Zeitstrahl. SerpApi nennt die Dauer der einzelnen Flugstücke hier nicht, sie sind gleich lang gezeichnet. Umstiege sind maßstäblich.
+- Verlauf: ein großes Diagramm je gewähltem Flughafen. Auf Knopfdruck holt eine Abfrage den früheren Verlauf von Google, falls es ihn gibt.
+- Beobachten steht nur noch unter Flüge und Verlauf, nicht mehr in den Angaben.
+- Anderer Rückflugort: Google sucht beide Strecken zusammen (type 3, multi_city_json). Die Vergleicher können das nicht, deshalb zählt die Action einzelne Hin- und Rückflüge zusammen. Kiwi.com kannte ab Medan nur einen Tag in der Woche, lastminute.com auch andere. Darum fragt die Action dort feste Tage dazu, höchstens 36 Anfragen. Skiplagged und „Nur Google“ gibt es dafür nicht.
+- Eigene Gruppe „Sumatra“ in der Flughafenliste (Medan, Padang, Palembang, Pekanbaru, Banda Aceh). Die feste Tagesprüfung nutzt nur Medan, Google alle.
+- Kürzere Abschnitte bei Kiwi.com (3 statt 7 Tage, weiter höchstens 6), damit mehr Tage im Kalender stehen.
+
 ## Offen
+- Anderer Rückflugort: mit echten Antworten von Google noch nicht geprüft, nur mit nachgebauten.
 - Auf einem echten iPhone nicht getestet, WebKit fehlt in der Bauumgebung.
