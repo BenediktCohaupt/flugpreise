@@ -20,6 +20,7 @@ Die App legt einen Auftrag ins Daten-Repository. Eine GitHub Action fragt Google
 - **Je Flughafen:** eine Abfrage pro Abflughafen, mit Preisverlauf von Google
 - **Überblick:** eine Abfrage für alle zusammen, ohne Verlauf von Google
 - **Günstigste Tage:** Schulferien NRW oder eigener Zeitraum, dazu Reisedauer von bis in Tagen. Zuerst suchen Kiwi.com, lastminute.com und Skiplagged (nur normale Tickets, kein Hidden-City) ohne Abfrage die wahrscheinlich günstigsten Tage, dann holt Google die Flüge dazu (sparsam: eine Abfrage, sonst eine je Flughafen). „Nur Google“ nutzt den Preiskalender und braucht mehrere Abfragen je Flughafen.
+- **Gründe:** Findet eine Suche nichts, steht dort, welche Angabe schuld ist, mit Knopf zum Ändern. „So lief die Suche“ zeigt, was jede Quelle geliefert hat oder warum sie nicht gefragt wurde.
 - **Ganzes Land:** als Ziel ein Land wählen. Kiwi.com sucht das günstigste Angebot je Zielflughafen, lastminute.com prüft die besten sechs gegen. Kostet keine Abfrage. Ein Tipp auf einen Flughafen holt die Flüge dorthin bei Google (eine Abfrage).
 - **± Tage:** eine weitere Abfrage je Nachbartag
 

@@ -54,5 +54,13 @@ Auf dem iPhone rutschte das Suchfeld beim Öffnen der Tastatur aus dem Bild. Bl�
 - Preise sind aus US-Dollar umgerechnet, in der App steht deshalb „etwa“. Handgepäck kennt Skiplagged nicht, bei Reisen mit Handgepäck wird es nicht gefragt. Liegt es mehr als die Hälfte über Kiwi.com, zählt der Preis nicht.
 - Nicht genutzt: der Preiskalender von Skiplagged. Er hat keinen Schalter, der Hidden-City-Tickets ausschließt.
 
+## Version 7: Gründe sichtbar
+- Anlass: Eine Suche ohne Treffer zeigte nur einen allgemeinen Satz, der beim Neuladen verschwand. Darunter standen weiter die Flüge zum vorigen Ziel.
+- Findet die Suche nichts, lockert die Action bei Kiwi.com die Wünsche und nennt den, der alles ausschließt, samt Preisbeispiel. Ein Knopf ändert die Angabe, gesucht wird erst nach einem weiteren Tipp.
+- Der Grund bleibt stehen, bis eine neuere Suche gelingt, auch nach dem Neuladen, auf anderen Geräten und bei Suchen des Preisalarms.
+- „So lief die Suche“ nennt je Quelle, was sie geliefert hat oder warum sie nicht gefragt wurde.
+- Preise zu einem anderen Ziel werden ausgeblendet. Bei anderen Änderungen steht dabei, welche Angabe vorher galt.
+- Annahme: Fällt Kiwi.com während der Ursachensuche aus, nennt die App keine Ursache, statt zu raten.
+
 ## Offen
 - Auf einem echten iPhone nicht getestet, WebKit fehlt in der Bauumgebung.

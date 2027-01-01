@@ -1,5 +1,5 @@
 /* Abgleich und Flugsuche über dein privates GitHub-Repository "flugpreise-daten", Zweig "sync":
-   state.json (Reisen und Einstellungen), auftrag/ und antwort/ (Suchen, erledigt von einer Action), erg/ (Ergebnisse und Preisverlauf).
+   state.json (Reisen und Einstellungen), auftrag/ und antwort/ (Suchen, erledigt von einer Action), erg/ (Ergebnisse und Preisverlauf), grund/ (warum eine Suche nichts fand).
    Zusammengeführt wird je Eintrag: "basis" ist der zuletzt abgeglichene Stand, was lokal davon abweicht,
    ist eine eigene Änderung und gewinnt; der Rest kommt vom Server. */
 'use strict';
@@ -49,7 +49,7 @@ const Sync=(()=>{
   if(offen().length)throw new Error('zu viele gleichzeitige Änderungen')}
  const nach=fn=>kette=kette.then(async()=>{if(!an())return;try{await fn();ui('ok','Verbunden und abgeglichen')}catch(e){ui('err','Nicht abgeglichen: '+e.message)}});
  /* Ergebnisse der täglichen Suche und Restkontingent holen */
- async function ergebnisse(){const k=await datei('konto.json');if(k&&k.d)setKonto(k.d);const a=await datei('auto.json');if(a&&a.d)setAuto(a.d);for(const r of S.reisen){const x=await datei(`erg/${r.id}.json`);if(x&&x.d)setErg(r.id,x.d)}zeichne()}
+ async function ergebnisse(){const k=await datei('konto.json');if(k&&k.d)setKonto(k.d);const a=await datei('auto.json');if(a&&a.d)setAuto(a.d);for(const r of S.reisen){const x=await datei(`erg/${r.id}.json`);if(x&&x.d)setErg(r.id,x.d);const g=await datei(`grund/${r.id}.json`);if(g&&g.d)setFL(r.id,g.d)}zeichne()}
 
  const Suche={
   async auftrag(a){if(!an())throw new Error('Erst unter Optionen mit GitHub verbinden.');const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);let r;
